@@ -41,6 +41,9 @@ Todas as alterações importantes da Nivra serão documentadas neste arquivo. O 
   do saldo re-renderiza só o número (antes redesenhava o Início inteiro).
 - **Contraste e foco**: texto secundário, verde e vermelho dos valores passam
   4,5:1; contorno de foco sólido de 2 px.
+- **Correções da segunda auditoria**: o texto de "Importar extrato" não fica
+  mais por cima do título; no tema escuro os botões principais usam texto
+  escuro (contraste 2,98:1 antes).
 - **Celular**: em Transações o formulário e os filtros começam recolhidos e a
   lista aparece antes; o cadastro mostra o botão na primeira tela; campos de
   valor abrem o teclado com vírgula; no iPhone a página não dá mais zoom quando

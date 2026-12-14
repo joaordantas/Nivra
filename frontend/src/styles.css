@@ -84,7 +84,8 @@
   --text-secondary: #a1a1aa;
   --text-soft: #8b8b95;
   --primary: #818cf8;
-  --primary-hover: #6366f1;
+  --primary-hover: #a5b4fc;
+  --on-primary: #0b0d12;
   --primary-soft: rgba(99, 102, 241, 0.16);
   --primary-strong: #c7d2fe;
   --positive: #4ade80;
@@ -254,7 +255,7 @@ summary:focus-visible {
   border: 2px solid var(--surface);
   border-radius: var(--radius-pill);
   background: var(--danger);
-  color: #fff;
+  color: var(--on-primary);
   font-size: var(--text-2xs);
   font-weight: 800;
   line-height: 1;
@@ -1029,6 +1030,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .add-category-button { width: fit-content; margin-top: -8px; }
 .field-error { color: var(--danger); }
 .field-hint { margin-top: -8px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
+.card-heading .field-hint { margin-top: var(--space-1); }
 .transaction-row-actions { flex-wrap: wrap; }
 .movement-actions { display: flex; flex: 0 0 auto; gap: var(--space-1); }
 .icon-button:hover { border-color: var(--border-strong); color: var(--primary); }
@@ -1515,7 +1517,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   .mobile-nav-link.is-active { color: var(--primary); }
   .mobile-nav-more-button { border: 0; background: transparent; }
   .mobile-nav-spacer { grid-column: 3; }
-  .mobile-add-button { position: absolute; top: 6px; left: 50vw; display: grid; width: 48px; height: 48px; place-items: center; transform: translateX(-50%); border-radius: var(--radius-lg); background: var(--primary); color: #fff; box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 28%, transparent); }
+  .mobile-add-button { position: absolute; top: 6px; left: 50vw; display: grid; width: 48px; height: 48px; place-items: center; transform: translateX(-50%); border-radius: var(--radius-lg); background: var(--primary); color: var(--on-primary); box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 28%, transparent); }
   .mobile-more-backdrop { position: fixed; inset: 0; z-index: 29; display: block; padding: 0; border: 0; background: var(--backdrop); }
   .mobile-more-sheet {
     position: fixed;
@@ -1732,7 +1734,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 750;
 }
 .skip-link:focus { transform: translateY(0); }
