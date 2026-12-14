@@ -41,8 +41,8 @@ class StatementParsingTests(unittest.TestCase):
     def test_ofx_sgml_xml_and_brazilian_csv(self):
         sgml = parse_ofx(OFX_SGML)
         self.assertEqual([(r.external_id, r.date, r.amount, r.description) for r in sgml], [
-            ("ofx-A1", date(2026, 10, 3), Decimal("-54.90"), "PADARIA BOM PAO"),
-            ("ofx-A2", date(2026, 10, 5), Decimal("3200.00"), "SALARIO EMPRESA"),
+            ("id-A1--54.90", date(2026, 10, 3), Decimal("-54.90"), "PADARIA BOM PAO"),
+            ("id-A2-3200.00", date(2026, 10, 5), Decimal("3200.00"), "SALARIO EMPRESA"),
         ])
         xml = parse_ofx(OFX_XML)
         self.assertEqual((xml[0].amount, xml[0].description), (Decimal("-120.00"), "Farmácia"))

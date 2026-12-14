@@ -37,6 +37,9 @@ class StatementRow:
     date: date
     amount: Decimal  # signed: negative = money out
     description: str
+    # Keys this same line had in older Nivra versions (checked so a re-import
+    # of an already imported file still adds nothing).
+    legacy_ids: tuple[str, ...] = ()
 
 
 # How a statement line counts in reports (stored in metadata_provider):
@@ -69,6 +72,11 @@ def _decode(content: bytes) -> str:
 def _clean_text(value: str) -> str:
     text = " ".join(str(value or "").split())
     return text[:255] or "Lançamento do extrato"
+
+
+def _bank_id_key(identifier: str, amount: Decimal) -> str:
+    """Key for a line that carries the bank's own id (CSV Identificador, OFX FITID)."""
+    return f"id-{identifier.strip()}-{amount}"[:80]
 
 
 def _hash_id(*parts: object) -> str:
@@ -116,8 +124,17 @@ def parse_ofx(text: str) -> list[StatementRow]:
         day = _ofx_date(_ofx_field(block, "DTPOSTED"))
         description = _ofx_field(block, "MEMO") or _ofx_field(block, "NAME") or ""
         fitid = _ofx_field(block, "FITID")
-        external_id = f"ofx-{fitid}"[:80] if fitid else _hash_id(day, amount, description)
-        rows.append(StatementRow(external_id, day, amount, _clean_text(description)))
+        if fitid:
+            # Same key as the CSV's Identificador column (the bank uses one id for
+            # both files), so the CSV and the OFX of one period never add a line
+            # twice. The amount is in the key because a refund repeats the id of
+            # its purchase.
+            rows.append(StatementRow(
+                _bank_id_key(fitid, amount), day, amount, _clean_text(description),
+                legacy_ids=(f"ofx-{fitid}"[:80],),
+            ))
+            continue
+        rows.append(StatementRow(_hash_id(day, amount, description), day, amount, _clean_text(description)))
     return rows
 
 
@@ -188,7 +205,7 @@ def parse_csv(text: str) -> list[StatementRow]:
         if identifier:
             # The bank's id repeats on refunds (same id as the purchase), so the
             # key is id + signed amount: stable across re-imports, unique per line.
-            rows.append(StatementRow(f"id-{identifier}-{amount}"[:80], day, amount, description))
+            rows.append(StatementRow(_bank_id_key(identifier, amount), day, amount, description))
             continue
         base = _hash_id(day, amount, description)
         # Two identical lines on the same day are two real purchases: keep both.
@@ -384,7 +401,7 @@ def importar_extrato_service(
                 repeated_in_file += 1
                 continue
             seen_in_file.add(row.external_id)
-            if row.external_id not in existing:
+            if row.external_id not in existing and not existing.intersection(row.legacy_ids):
                 new_rows.append(row)
         neutral_bill = _usuario_tem_compras_cartao(conn, usuario_id)
         summary = {

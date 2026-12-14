@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from backend.main import app
 from database.connection import get_connection
 from scripts.import_statement import main as import_cli
-from services.statement_import_service import classificar_linha, parse_csv
+from services.statement_import_service import classificar_linha, parse_csv, parse_ofx
 from tests.auth_support import csrf_headers, register_client
 from tests.db_support import remove_test_database, reset_test_database
 
@@ -31,7 +31,39 @@ FAKE_NUBANK = """Data,Valor,Identificador,Descrição
 """
 
 
+def _fake_nubank_ofx(csv_text: str) -> str:
+    """The same fake lines as the OFX the bank sends with the CSV: OFX 1.02 SGML
+    with closing tags, FITID = the CSV's Identificador, MEMO = its Descrição."""
+    lines = []
+    for raw in csv_text.strip().splitlines()[1:]:
+        day, amount, identifier, description = raw.split(",", 3)
+        dd, mm, yyyy = day.split("/")
+        kind = "DEBIT" if amount.startswith("-") else "CREDIT"
+        lines.append(
+            f"<STMTTRN>\n<TRNTYPE>{kind}</TRNTYPE>\n<DTPOSTED>{yyyy}{mm}{dd}000000[-3:BRT]</DTPOSTED>\n"
+            f"<TRNAMT>{amount}</TRNAMT>\n<FITID>{identifier}</FITID>\n<MEMO>{description}</MEMO>\n</STMTTRN>"
+        )
+    return (
+        "OFXHEADER:100\nDATA:OFXSGML\nVERSION:102\nENCODING:UTF-8\n\n"
+        "<OFX>\n<BANKMSGSRSV1>\n<STMTTRNRS>\n<STMTRS>\n<CURDEF>BRL</CURDEF>\n<BANKTRANLIST>\n"
+        + "\n".join(lines)
+        + "\n</BANKTRANLIST>\n</STMTRS>\n</STMTTRNRS>\n</BANKMSGSRSV1>\n</OFX>\n"
+    )
+
+
+FAKE_NUBANK_OFX = _fake_nubank_ofx(FAKE_NUBANK)
+
+
 class StatementRuleUnitTests(unittest.TestCase):
+    def test_csv_and_ofx_of_the_same_period_give_the_same_keys(self):
+        csv_rows, ofx_rows = parse_csv(FAKE_NUBANK), parse_ofx(FAKE_NUBANK_OFX)
+        self.assertEqual(len(ofx_rows), 9, "o estorno com o id da compra não some no OFX")
+        self.assertEqual(
+            sorted((r.external_id, r.date, r.amount, r.description) for r in csv_rows),
+            sorted((r.external_id, r.date, r.amount, r.description) for r in ofx_rows),
+        )
+        self.assertIn("ofx-aaaa-0004", ofx_rows[3].legacy_ids, "chave antiga do OFX continua conhecida")
+
     def test_key_is_identifier_plus_amount_and_lines_are_classified(self):
         rows = parse_csv(FAKE_NUBANK)
         self.assertEqual(len(rows), 9)
@@ -67,6 +99,16 @@ class StatementRuleApiTests(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             code = import_cli(["--email", "pessoa.teste@example.com", "--conta", "banco ficticio", *args])
         return code, out.getvalue()
+
+    def _import(self, content: str, nome: str, *, confirmar: bool):
+        response = self.client.post(
+            "/api/open-finance/import",
+            params={"conta_id": self.account, "nome_arquivo": nome, "confirmar": str(confirmar).lower()},
+            headers={**csrf_headers(self.client), "Content-Type": "application/octet-stream"},
+            content=content.encode("utf-8"),
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()
 
     def _count(self):
         conn = get_connection()
@@ -111,6 +153,37 @@ class StatementRuleApiTests(unittest.TestCase):
         _, undone = self._cli("--desfazer")
         self.assertIn("9 lançamentos importados foram removidos", undone)
         self.assertEqual(self._count(), 0)
+
+    def test_csv_then_ofx_of_the_same_period_adds_nothing(self):
+        self.assertEqual(self._import(FAKE_NUBANK, "extrato.csv", confirmar=True)["novos"], 9)
+        again = self._import(FAKE_NUBANK_OFX, "extrato.ofx", confirmar=True)
+        self.assertEqual((again["novos"], again["duplicados"]), (0, 9))
+        self.assertEqual(self._count(), 9)
+
+    def test_ofx_then_csv_of_the_same_period_adds_nothing(self):
+        self.assertEqual(self._import(FAKE_NUBANK_OFX, "extrato.ofx", confirmar=True)["novos"], 9)
+        again = self._import(FAKE_NUBANK, "extrato.csv", confirmar=True)
+        self.assertEqual((again["novos"], again["duplicados"]), (0, 9))
+        self.assertEqual(self._count(), 9)
+
+    def test_ofx_imported_before_this_fix_is_not_imported_again(self):
+        # A file without repeated ids, so each line's old key is unique.
+        single = FAKE_NUBANK.replace("05/07/2026,50.00,aaaa-0005,Estorno - Transferência enviada pelo Pix\n", "")
+        ofx = _fake_nubank_ofx(single)
+        self.assertEqual(self._import(ofx, "extrato.ofx", confirmar=True)["novos"], 8)
+        conn = get_connection()
+        try:  # older versions stored the OFX key as "ofx-<FITID>"
+            for row in parse_ofx(ofx):
+                conn.execute(
+                    "UPDATE transacoes_bancarias SET external_transaction_id = ? WHERE external_transaction_id = ?",
+                    (row.legacy_ids[0], row.external_id),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+        again = self._import(ofx, "extrato.ofx", confirmar=True)
+        self.assertEqual((again["novos"], again["importado"]), (0, False))
+        self.assertEqual(self._count(), 8)
 
     def test_card_bill_is_neutral_when_card_purchases_exist(self):
         from services.cartao_service import criar_cartao_service, criar_compra_service

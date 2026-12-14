@@ -4,6 +4,14 @@ Todas as alterações importantes da Nivra serão documentadas neste arquivo. O 
 
 ## [Unreleased]
 
+### Correções
+
+- **Extrato em CSV e OFX do mesmo período não duplica mais**: o OFX passa a usar
+  a mesma chave do CSV (id do banco + valor). Antes, importar os dois arquivos
+  do mesmo extrato do Nubank lançava tudo de novo, e no OFX um estorno com o
+  mesmo id da compra era descartado. Lançamentos já importados com a chave
+  antiga do OFX continuam reconhecidos na reimportação.
+
 ### Experiência do dia a dia
 
 - **Lançamento rápido**: o "+" do celular abre uma janela com valor, categoria,
