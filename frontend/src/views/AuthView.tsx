@@ -1,8 +1,9 @@
-import { ArrowRight, CheckCircle2, Moon, PiggyBank, ShieldCheck, Sparkles, Sun } from "lucide-react";
+import { ArrowRight, CheckCircle2, Moon, ShieldCheck, Sparkles, Sun } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 
+import { BrandMark } from "../components/layout/BrandMark";
 import { api } from "../services/api";
 import { Button } from "../components/ui/Button";
 import { Feedback } from "../components/ui/Feedback";
@@ -98,13 +99,13 @@ export function AuthView({ initialTab = "login", onLogin }: AuthViewProps) {
     <main className="auth-page">
       <section className="auth-intro">
         <div className="product-brand auth-brand">
-          <span className="product-mark"><PiggyBank aria-hidden="true" size={23} /></span>
+          <span className="product-mark"><BrandMark size={23} /></span>
           <span><strong>Nivra</strong><small>Seu dinheiro, mais claro</small></span>
         </div>
         <div className="auth-copy">
           <span className="auth-kicker"><Sparkles aria-hidden="true" size={16} /> Clareza sem complicação</span>
           <h1>Cuide melhor do seu dinheiro gastando menos tempo.</h1>
-          <p>Registre suas movimentações e encontre rapidamente o que merece sua atenção.</p>
+          <p>Registre suas transações e encontre rapidamente o que merece sua atenção.</p>
           <div className="auth-benefits">
             <span><CheckCircle2 aria-hidden="true" size={18} /> Resumo financeiro em poucos segundos</span>
             <span><CheckCircle2 aria-hidden="true" size={18} /> Informações importantes no lugar certo</span>
@@ -152,7 +153,7 @@ export function AuthView({ initialTab = "login", onLogin }: AuthViewProps) {
               </label>
               <label className="checkbox-field auth-terms">
                 <input checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} required type="checkbox" />
-                <span>Li e aceito os <Link to="/terms">Termos de Uso</Link> e a <Link to="/privacy">Política de Privacidade</Link>.</span>
+                <span>Li e aceito os <Link rel="noopener" target="_blank" to="/terms">Termos de Uso<span className="sr-only"> (abre em nova aba)</span></Link> e a <Link rel="noopener" target="_blank" to="/privacy">Política de Privacidade<span className="sr-only"> (abre em nova aba)</span></Link>.</span>
               </label>
               <Button disabled={loading} type="submit">{loading ? "Criando..." : <>Criar minha conta <ArrowRight aria-hidden="true" size={18} /></>}</Button>
             </form>

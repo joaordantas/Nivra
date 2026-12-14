@@ -6,7 +6,6 @@ import {
   LifeBuoy,
   Landmark,
   ListChecks,
-  PiggyBank,
   ReceiptText,
   Settings,
   Tags,
@@ -54,7 +53,6 @@ export const mobileMoreFinanceNavigation: NavigationItem[] = [
 // Same entries as the desktop sidebar's secondary section.
 export const mobileMoreSettingsNavigation: NavigationItem[] = [...secondaryNavigation];
 
-export const productIcon = PiggyBank;
 
 /** Lumi only appears for accounts that have access to it. */
 export function visibleItems(items: NavigationItem[], lumiEnabled: boolean): NavigationItem[] {

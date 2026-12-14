@@ -2,7 +2,8 @@ import { LogOut, Moon, Sun } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 
 import { useAuth, useTheme } from "../../app/providers";
-import { primaryNavigation, productIcon as ProductIcon, secondaryNavigation, visibleItems } from "./navigation";
+import { BrandMark } from "./BrandMark";
+import { primaryNavigation, secondaryNavigation, visibleItems } from "./navigation";
 import { useLumiAvailability } from "../assistant/useLumiAvailability";
 import { NotificationBell } from "../notifications/NotificationCenter";
 
@@ -29,7 +30,7 @@ export function Sidebar() {
     <aside className="desktop-sidebar">
       <div className="product-brand">
         <span className="product-mark">
-          <ProductIcon aria-hidden="true" size={23} strokeWidth={2} />
+          <BrandMark size={23} />
         </span>
         <span className="product-brand-copy">
           <strong>Nivra</strong>

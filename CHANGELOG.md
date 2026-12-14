@@ -29,6 +29,29 @@ Todas as alterações importantes da Nivra serão documentadas neste arquivo. O 
 - **Enviar sugestão**: formulário em Ajuda (e atalho em Configurações) que manda a
   mensagem para `SUPPORT_EMAIL` com nome e e-mail de quem escreveu; limite de 5 por hora.
 
+### Visual, movimento e acessibilidade
+
+- **Marca própria**: o porquinho deu lugar a um "N" cujo último traço termina
+  num ponto, em degradê índigo/violeta (menu, login, favicon, ícones do app e
+  imagem de compartilhamento). Cartão de saldo, login e landing ganharam as
+  "linhas de nível" no fundo.
+- **Movimento**: páginas entram em sequência, barras se preenchem, o saldo do
+  Início sobe até o valor, janelas e o menu "Mais" deslizam. Tudo desligado
+  com "reduzir movimento", inclusive as rolagens feitas por script. A contagem
+  do saldo re-renderiza só o número (antes redesenhava o Início inteiro).
+- **Contraste e foco**: texto secundário, verde e vermelho dos valores passam
+  4,5:1; contorno de foco sólido de 2 px.
+- **Correções da segunda auditoria**: o texto de "Importar extrato" não fica
+  mais por cima do título; no tema escuro os botões principais usam texto
+  escuro (contraste 2,98:1 antes).
+- **Celular**: em Transações o formulário e os filtros começam recolhidos e a
+  lista aparece antes; o cadastro mostra o botão na primeira tela; campos de
+  valor abrem o teclado com vírgula; no iPhone a página não dá mais zoom quando
+  o teclado abre.
+- **Cadastro**: Termos e Privacidade abrem em nova aba, sem apagar o formulário.
+- **Início**: "Transações recentes" logo depois dos avisos; o tema escuro não
+  pisca claro ao abrir.
+
 ## [1.0.0] - 2026-12-04
 
 Primeira versão estável, pronta para outras pessoas usarem. Notas completas em

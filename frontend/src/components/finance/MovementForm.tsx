@@ -119,7 +119,7 @@ export function MovementForm({
 
       <label className="amount-field">
         <span>Valor</span>
-        <div><span>R$</span><input autoFocus={autoFocus} min="0.01" onChange={(event) => update("valor", Number(event.target.value))} step="0.01" type="number" value={values.valor || ""} /></div>
+        <div><span>R$</span><input autoFocus={autoFocus} inputMode="decimal" min="0.01" onChange={(event) => update("valor", Number(event.target.value))} step="0.01" type="number" value={values.valor || ""} /></div>
       </label>
 
       <label>
@@ -152,7 +152,7 @@ export function MovementForm({
         <div className="installment-fields">
           <label>
             Quantidade de parcelas
-            <input min="2" onChange={(event) => update("quantidadeParcelas", Number(event.target.value))} step="1" type="number" value={values.quantidadeParcelas} />
+            <input inputMode="numeric" min="2" onChange={(event) => update("quantidadeParcelas", Number(event.target.value))} step="1" type="number" value={values.quantidadeParcelas} />
           </label>
           <div className="installment-preview" role="status">
             <CalendarRange aria-hidden="true" size={18} />

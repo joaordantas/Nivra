@@ -13,6 +13,7 @@ import { EmptyState } from "../ui/EmptyState";
 import { Feedback } from "../ui/Feedback";
 import { IconButton } from "../ui/IconButton";
 import { Modal } from "../ui/Modal";
+import { scrollBehavior } from "../../utils/motion";
 
 export interface RecurrenceDraft {
   tipo: "entrada" | "saida";
@@ -110,7 +111,7 @@ export function RecurrenceSection({ accounts, categories, onChanged, onPrefillUs
     setModalError("");
     setEditing({ id: null, draft: emptyRecurrenceDraft(accounts, prefill) });
     onPrefillUsed?.();
-    window.requestAnimationFrame(() => document.getElementById("recurrences")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    window.requestAnimationFrame(() => document.getElementById("recurrences")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }));
   }, [prefill, accounts.length]);
 
   function update<K extends keyof RecurrenceDraft>(field: K, value: RecurrenceDraft[K]) {
@@ -240,7 +241,7 @@ export function RecurrenceSection({ accounts, categories, onChanged, onPrefillUs
               </select>
             </label>
             <div className="recurrence-dates">
-              <label>Dia do mês<input max={31} min={1} onChange={(event) => update("diaDoMes", Number(event.target.value))} required type="number" value={draft.diaDoMes} /></label>
+              <label>Dia do mês<input inputMode="numeric" max={31} min={1} onChange={(event) => update("diaDoMes", Number(event.target.value))} required type="number" value={draft.diaDoMes} /></label>
               {editing.id === null ? (
                 <label>Começa em<input onChange={(event) => { update("dataInicio", event.target.value); if (event.target.value) update("diaDoMes", Number(event.target.value.slice(8, 10))); }} required type="date" value={draft.dataInicio} /></label>
               ) : null}

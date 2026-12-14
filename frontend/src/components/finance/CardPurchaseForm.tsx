@@ -29,7 +29,7 @@ export function CardPurchaseForm({ autoFocus, cards, categories, initialValues, 
 
   return (
     <form className="form-grid" onSubmit={handleSubmit}>
-      <label className="amount-field"><span>Valor</span><div><span>R$</span><input autoFocus={autoFocus ?? mode === "edit"} min="0.01" onChange={(event) => update("valor", Number(event.target.value))} step="0.01" type="number" value={values.valor || ""} /></div></label>
+      <label className="amount-field"><span>Valor</span><div><span>R$</span><input autoFocus={autoFocus ?? mode === "edit"} inputMode="decimal" min="0.01" onChange={(event) => update("valor", Number(event.target.value))} step="0.01" type="number" value={values.valor || ""} /></div></label>
       <label>Descrição<input maxLength={255} onChange={(event) => update("descricao", event.target.value)} placeholder="Ex.: iFood" value={values.descricao} /></label>
       <label>Categoria<select onChange={(event) => update("categoriaId", event.target.value ? Number(event.target.value) : null)} value={values.categoriaId ?? ""}><option value="">Selecione uma categoria</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.nome}</option>)}</select></label>
       <label>Cartão<select onChange={(event) => update("cartaoId", Number(event.target.value))} value={values.cartaoId}><option value={0}>Selecione um cartão</option>{cards.map((card) => <option key={card.id} value={card.id}>{card.nome} · disponível {card.limite_disponivel.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</option>)}</select></label>

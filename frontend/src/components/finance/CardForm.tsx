@@ -33,10 +33,10 @@ export function CardForm({ initialValues = defaults, mode = "create", onSubmit, 
   return (
     <form className="form-grid" onSubmit={handleSubmit}>
       <label>Nome<input autoFocus={mode === "edit"} maxLength={60} onChange={(event) => update("nome", event.target.value)} placeholder="Ex.: Nubank" value={values.nome} /></label>
-      <label className="amount-field"><span>Limite total</span><div><span>R$</span><input min="0.01" onChange={(event) => update("limiteTotal", Number(event.target.value))} step="0.01" type="number" value={values.limiteTotal || ""} /></div></label>
+      <label className="amount-field"><span>Limite total</span><div><span>R$</span><input inputMode="decimal" min="0.01" onChange={(event) => update("limiteTotal", Number(event.target.value))} step="0.01" type="number" value={values.limiteTotal || ""} /></div></label>
       <div className="two-column-fields">
-        <label>Fecha no dia<input max="31" min="1" onChange={(event) => update("diaFechamento", Number(event.target.value))} type="number" value={values.diaFechamento} /></label>
-        <label>Vence no dia<input max="31" min="1" onChange={(event) => update("diaVencimento", Number(event.target.value))} type="number" value={values.diaVencimento} /></label>
+        <label>Fecha no dia<input inputMode="numeric" max="31" min="1" onChange={(event) => update("diaFechamento", Number(event.target.value))} type="number" value={values.diaFechamento} /></label>
+        <label>Vence no dia<input inputMode="numeric" max="31" min="1" onChange={(event) => update("diaVencimento", Number(event.target.value))} type="number" value={values.diaVencimento} /></label>
       </div>
       <Button disabled={saving || !values.nome.trim() || values.limiteTotal <= 0} type="submit">{saving ? "Salvando..." : mode === "edit" ? "Salvar alterações" : "Adicionar cartão"}</Button>
     </form>

@@ -11,6 +11,7 @@ import { MovementRow, movementKey, movementsFromPage } from "../components/finan
 import type { Movement } from "../components/finance/MovementRow";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { CountUpCurrency } from "../components/ui/CountUpCurrency";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Feedback } from "../components/ui/Feedback";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -127,7 +128,7 @@ export function DashboardPage() {
       <Card className="balance-card">
         <div>
           <span className="card-label">Saldo registrado</span>
-          {loading ? <span className="skeleton skeleton-value" /> : <strong>{accounts === null ? "—" : formatCurrency(totalBalance)}</strong>}
+          {loading ? <span className="skeleton skeleton-value" /> : (accounts === null ? <strong>—</strong> : <CountUpCurrency value={totalBalance} />)}
           <small>{loading ? <span className="skeleton skeleton-line" /> : accounts === null ? "Não foi possível carregar este valor." : balanceCaption}</small>
         </div>
         <span className="balance-icon"><CircleDollarSign aria-hidden="true" size={26} /></span>
@@ -200,7 +201,44 @@ export function DashboardPage() {
         </p>
       </Card>
 
-      <section aria-label="Projeção e gastos por categoria" className="insight-detail-grid">
+      <section aria-label="Transações recentes e gastos por categoria" className="insight-detail-grid">
+        <Card className="recent-card">
+          <div className="card-heading card-heading-row">
+            <div>
+              <span className="section-kicker">Transações</span>
+              <h2>Transações recentes</h2>
+            </div>
+            <Link className="text-link" to="/transactions">Ver todas <ArrowRight aria-hidden="true" size={16} /></Link>
+          </div>
+
+          {loading ? (
+            <div className="transaction-list" aria-label="Carregando transações">
+              {[1, 2, 3].map((item) => <span className="skeleton skeleton-row" key={item} />)}
+            </div>
+          ) : recent === null ? (
+            <p className="section-unavailable">Não foi possível carregar as transações recentes.</p>
+          ) : recent.length === 0 ? (
+            <EmptyState
+              action={(
+                <div className="empty-state-actions">
+                  <Button size="sm" to={NEW_TRANSACTION_HREF}><Plus aria-hidden="true" size={16} />Adicionar transação</Button>
+                  <Button size="sm" to="/accounts" variant="secondary">Importar extrato</Button>
+                </div>
+              )}
+              description="Adicione sua primeira transação ou importe o extrato do seu banco em Contas para começar a acompanhar suas finanças."
+              icon={ReceiptText}
+              title="Nenhuma transação ainda"
+            />
+          ) : (
+            <div className="transaction-list">
+              {recent.map((movement) => <MovementRow key={movementKey(movement)} movement={movement} />)}
+            </div>
+          )}
+        </Card>
+        <CategoryBreakdown insights={insights} loading={loading} />
+      </section>
+
+      <section aria-label="Projeção e maiores gastos" className="insight-detail-grid">
         <Card className="insight-overview-card">
           <div className="card-heading card-heading-row">
             <div>
@@ -231,55 +269,6 @@ export function DashboardPage() {
             </>
           )}
         </Card>
-
-        <CategoryBreakdown insights={insights} loading={loading} />
-      </section>
-
-      <section aria-label="Cartões e maiores gastos" className="insight-detail-grid">
-        <Card className="insight-overview-card">
-          <div className="card-heading card-heading-row">
-            <div>
-              <span className="section-kicker">Cartões</span>
-              <h2>Limite comprometido</h2>
-            </div>
-            <span className="insight-overview-icon"><CreditCard aria-hidden="true" size={20} /></span>
-          </div>
-          {loading ? (
-            <div aria-label="Calculando comprometimento dos cartões" className="insight-overview-loading">
-              <span className="skeleton skeleton-line" />
-              <span className="skeleton skeleton-row" />
-            </div>
-          ) : insights === null ? (
-            <p className="section-unavailable">O comprometimento dos cartões está temporariamente indisponível.</p>
-          ) : insights.card_commitment.active_cards === 0 ? (
-            <div className="insight-empty">
-              <strong>Nenhum cartão ativo</strong>
-              <p>Adicione um cartão para acompanhar limite e faturas.</p>
-              <Link className="text-link" to="/cards">Ir para cartões <ArrowRight aria-hidden="true" size={16} /></Link>
-            </div>
-          ) : (
-            <>
-              <strong className="insight-main-value">{formatCurrency(insights.card_commitment.total_committed)}</strong>
-              <span className="insight-main-label">de {formatCurrency(insights.card_commitment.total_limit)}</span>
-              <div
-                aria-label={`${(insights.card_commitment.committed_percent ?? 0).toFixed(0)}% do limite comprometido`}
-                aria-valuemax={100}
-                aria-valuemin={0}
-                aria-valuenow={Math.min(100, Math.max(0, insights.card_commitment.committed_percent ?? 0))}
-                className="card-commitment-progress"
-                role="progressbar"
-              >
-                <i style={{ width: `${Math.min(100, Math.max(0, insights.card_commitment.committed_percent ?? 0))}%` }} />
-              </div>
-              <div className="card-commitment-meta">
-                <span>{insights.card_commitment.committed_percent?.toFixed(0) ?? "—"}% comprometido</span>
-                <span>{formatCurrency(insights.card_commitment.total_available)} disponível</span>
-              </div>
-              <Link className="text-link insight-overview-link" to="/cards">Ver {insights.card_commitment.active_cards === 1 ? "cartão" : `${insights.card_commitment.active_cards} cartões`} <ArrowRight aria-hidden="true" size={16} /></Link>
-            </>
-          )}
-        </Card>
-
         <Card className="insight-detail-card">
           <div className="card-heading card-heading-row">
             <div>
@@ -362,7 +351,50 @@ export function DashboardPage() {
         </Card>
       </section>
 
-      <div className="insight-detail-grid">
+      <section aria-label="Cartões e gastos fora do padrão" className="insight-detail-grid">
+        <Card className="insight-overview-card">
+          <div className="card-heading card-heading-row">
+            <div>
+              <span className="section-kicker">Cartões</span>
+              <h2>Limite comprometido</h2>
+            </div>
+            <span className="insight-overview-icon"><CreditCard aria-hidden="true" size={20} /></span>
+          </div>
+          {loading ? (
+            <div aria-label="Calculando comprometimento dos cartões" className="insight-overview-loading">
+              <span className="skeleton skeleton-line" />
+              <span className="skeleton skeleton-row" />
+            </div>
+          ) : insights === null ? (
+            <p className="section-unavailable">O comprometimento dos cartões está temporariamente indisponível.</p>
+          ) : insights.card_commitment.active_cards === 0 ? (
+            <div className="insight-empty">
+              <strong>Nenhum cartão ativo</strong>
+              <p>Adicione um cartão para acompanhar limite e faturas.</p>
+              <Link className="text-link" to="/cards">Ir para cartões <ArrowRight aria-hidden="true" size={16} /></Link>
+            </div>
+          ) : (
+            <>
+              <strong className="insight-main-value">{formatCurrency(insights.card_commitment.total_committed)}</strong>
+              <span className="insight-main-label">de {formatCurrency(insights.card_commitment.total_limit)}</span>
+              <div
+                aria-label={`${(insights.card_commitment.committed_percent ?? 0).toFixed(0)}% do limite comprometido`}
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={Math.min(100, Math.max(0, insights.card_commitment.committed_percent ?? 0))}
+                className="card-commitment-progress"
+                role="progressbar"
+              >
+                <i style={{ width: `${Math.min(100, Math.max(0, insights.card_commitment.committed_percent ?? 0))}%` }} />
+              </div>
+              <div className="card-commitment-meta">
+                <span>{insights.card_commitment.committed_percent?.toFixed(0) ?? "—"}% comprometido</span>
+                <span>{formatCurrency(insights.card_commitment.total_available)} disponível</span>
+              </div>
+              <Link className="text-link insight-overview-link" to="/cards">Ver {insights.card_commitment.active_cards === 1 ? "cartão" : `${insights.card_commitment.active_cards} cartões`} <ArrowRight aria-hidden="true" size={16} /></Link>
+            </>
+          )}
+        </Card>
         <Card className="insight-detail-card">
           <div className="card-heading card-heading-row">
             <div>
@@ -400,41 +432,7 @@ export function DashboardPage() {
             </div>
           )}
         </Card>
-
-        <Card className="recent-card">
-          <div className="card-heading card-heading-row">
-            <div>
-              <span className="section-kicker">Transações</span>
-              <h2>Transações recentes</h2>
-            </div>
-            <Link className="text-link" to="/transactions">Ver todas <ArrowRight aria-hidden="true" size={16} /></Link>
-          </div>
-
-          {loading ? (
-            <div className="transaction-list" aria-label="Carregando transações">
-              {[1, 2, 3].map((item) => <span className="skeleton skeleton-row" key={item} />)}
-            </div>
-          ) : recent === null ? (
-            <p className="section-unavailable">Não foi possível carregar as transações recentes.</p>
-          ) : recent.length === 0 ? (
-            <EmptyState
-              action={(
-                <div className="empty-state-actions">
-                  <Button size="sm" to={NEW_TRANSACTION_HREF}><Plus aria-hidden="true" size={16} />Adicionar transação</Button>
-                  <Button size="sm" to="/accounts" variant="secondary">Importar extrato</Button>
-                </div>
-              )}
-              description="Adicione sua primeira transação ou importe o extrato do seu banco em Contas para começar a acompanhar suas finanças."
-              icon={ReceiptText}
-              title="Nenhuma transação ainda"
-            />
-          ) : (
-            <div className="transaction-list">
-              {recent.map((movement) => <MovementRow key={movementKey(movement)} movement={movement} />)}
-            </div>
-          )}
-        </Card>
-      </div>
+      </section>
     </div>
   );
 }

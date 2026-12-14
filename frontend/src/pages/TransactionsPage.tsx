@@ -1,4 +1,4 @@
-import { Bookmark, CheckSquare, Download, FilterX, Plus, ReceiptText, Search, X } from "lucide-react";
+import { Bookmark, CheckSquare, Download, FilterX, Plus, ReceiptText, Search, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -26,7 +26,9 @@ import { formatCurrency, todayISO } from "../utils/formatters";
 import { keyForAttempt } from "../utils/idempotency.js";
 import { EMPTY_FILTERS, filtersFromParams, filtersToParams, hasActiveFilters, normalizeAmount, readSavedFilters, removeSavedFilter, saveFilter } from "../utils/movementFilters.js";
 import type { MovementFilters, OriginFilter, SavedFilter, TypeFilter } from "../utils/movementFilters.js";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { scrollBehavior } from "../utils/motion";
 
 const PAGE_SIZE = 25;
 /** URL keys that are not filters (they open the form) and survive filter changes. */
@@ -104,6 +106,11 @@ export function TransactionsPage() {
   const { confirm, confirmDialog } = useConfirm();
   const success = useFlash();
   const formRef = useRef<HTMLElement>(null);
+  // On phones the full form would push the history a screen and a half down,
+  // so it starts folded there; the header button unfolds it.
+  const compact = useMediaQuery("(max-width: 760px)");
+  const [formOpen, setFormOpen] = useState(() => searchParams.get("new") === "1");
+  const showForm = !compact || formOpen;
   const transferAttemptRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
@@ -139,6 +146,9 @@ export function TransactionsPage() {
 
   const movements = useMemo(() => toMovements(transactions, transfers), [transactions, transfers]);
   const hasFilters = hasActiveFilters(filters);
+  // Phones keep the search visible and fold the other filters until asked for (or already in use).
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const foldFilters = compact && !filtersOpen && !hasFilters;
   const filterQuery = filtersToParams(filters).toString();
   const rangeKey = matchQuickRange(startDate, endDate, todayISO());
 
@@ -299,13 +309,17 @@ export function TransactionsPage() {
 
   useEffect(() => {
     if (searchParams.get("new") === "1") {
-      window.requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      window.requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }));
     }
   }, [searchParams]);
 
   function scrollToForm() {
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(() => formRef.current?.querySelector<HTMLElement>("input, select, button")?.focus(), 350);
+    setFormOpen(true);
+    // Wait a frame so a folded form has rendered before scrolling to it.
+    window.requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+      window.setTimeout(() => formRef.current?.querySelector<HTMLElement>(".movement-form input, .movement-form select, .movement-form button, input, select")?.focus(), 350);
+    });
   }
 
   async function createCategory(name: string) {
@@ -528,8 +542,17 @@ export function TransactionsPage() {
 
       <div className="transactions-layout">
         <section id="new-transaction" ref={formRef}>
+          {!showForm ? (
+            <Card className="transaction-form-card transaction-form-folded">
+              <div className="card-heading"><span className="section-kicker">Registro rápido</span><h2>Nova transação</h2></div>
+              <Button aria-expanded={false} aria-controls="new-transaction" onClick={() => setFormOpen(true)} variant="secondary"><Plus aria-hidden="true" size={18} />Registrar transação</Button>
+            </Card>
+          ) : (
           <Card className="transaction-form-card">
-            <div className="card-heading"><span className="section-kicker">Registro rápido</span><h2>{createAsInstallment ? "Nova transação parcelada" : "Nova transação"}</h2></div>
+            <div className="card-heading card-heading-row">
+              <div><span className="section-kicker">Registro rápido</span><h2>{createAsInstallment ? "Nova transação parcelada" : "Nova transação"}</h2></div>
+              {compact ? <Button aria-expanded onClick={() => setFormOpen(false)} size="sm" variant="ghost"><X aria-hidden="true" size={16} />Fechar</Button> : null}
+            </div>
             <MovementForm
               accounts={accounts}
               autoFocus={searchParams.get("new") === "1"}
@@ -542,6 +565,7 @@ export function TransactionsPage() {
               saving={saving}
             />
           </Card>
+          )}
         </section>
 
         <Card as="section" className="transactions-history">
@@ -567,8 +591,11 @@ export function TransactionsPage() {
               ))}
             </div>
           ) : null}
-          <div className="transaction-filters transaction-filters-full">
+          <div className={`transaction-filters transaction-filters-full${foldFilters ? " is-folded" : ""}`} id="transaction-filters">
             <label className="search-field"><Search aria-hidden="true" size={17} /><input aria-label="Buscar transações" maxLength={120} onChange={(event) => updateFilters({ search: event.target.value })} placeholder="Buscar descrição, categoria, conta ou valor" value={search} /></label>
+            {compact && !hasFilters ? (
+              <Button aria-controls="transaction-filters" aria-expanded={filtersOpen} className="filters-toggle" onClick={() => setFiltersOpen((open) => !open)} size="sm" variant="secondary"><SlidersHorizontal aria-hidden="true" size={16} />{filtersOpen ? "Menos filtros" : "Filtros"}</Button>
+            ) : null}
             <select aria-label="Filtrar por tipo" onChange={(event) => updateFilters({ typeFilter: event.target.value as TypeFilter })} value={typeFilter}><option value="todos">Todos os tipos</option><option value="saida">Despesas</option><option value="entrada">Receitas</option><option value="transferencia">Transferências</option></select>
             <select aria-label="Filtrar por conta" onChange={(event) => updateFilters({ accountFilter: Number(event.target.value) })} value={accountFilter}><option value={0}>Todas as contas</option>{accounts.map((account) => <option key={account.id} value={account.id}>{account.nome}</option>)}</select>
             <select aria-label="Filtrar por categoria" onChange={(event) => updateFilters({ categoryFilter: Number(event.target.value) })} value={categoryFilter}><option value={0}>Todas as categorias</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.nome}</option>)}</select>

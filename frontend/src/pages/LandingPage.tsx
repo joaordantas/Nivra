@@ -16,7 +16,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { useTheme } from "../app/providers";
-import { productIcon as ProductIcon } from "../components/layout/navigation";
+import { BrandMark } from "../components/layout/BrandMark";
 import { PublicFooter } from "../components/layout/PublicFooter";
 import { Button } from "../components/ui/Button";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -45,7 +45,7 @@ export function LandingPage() {
     <div className="landing">
       <header className="landing-header">
         <Link className="product-brand landing-brand" to="/">
-          <span className="product-mark"><ProductIcon aria-hidden="true" size={22} strokeWidth={2} /></span>
+          <span className="product-mark"><BrandMark size={22} /></span>
           <strong>Nivra</strong>
         </Link>
         <nav aria-label="Acesso" className="landing-header-actions">
@@ -60,7 +60,7 @@ export function LandingPage() {
       <main>
         <section className="landing-hero" aria-labelledby="landing-title">
           <span className="section-kicker">Controle financeiro pessoal · grátis</span>
-          <h1 id="landing-title">Seu dinheiro, mais claro.</h1>
+          <h1 id="landing-title">Seu dinheiro, <span className="landing-accent">mais claro.</span></h1>
           <p>Contas, transações, cartões, orçamentos e metas em um só lugar. Importe o extrato do seu banco e descubra, em minutos, para onde vai o seu dinheiro.</p>
           <div className="landing-cta">
             <Button to="/signup">Criar conta grátis <ArrowRight aria-hidden="true" size={18} /></Button>
@@ -83,6 +83,7 @@ export function LandingPage() {
               ))}
             </div>
           </div>
+          <small className="landing-preview-caption">Valores ilustrativos</small>
         </section>
 
         <section aria-labelledby="landing-features-title" className="landing-section">

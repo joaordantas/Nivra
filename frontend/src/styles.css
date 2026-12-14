@@ -7,13 +7,15 @@
   --surface: #ffffff;
   --surface-subtle: #fafafa;
   --text: #171717;
-  --text-secondary: #71717a;
-  --text-soft: #a1a1aa;
+  --text-secondary: #63636d;
+  /* Still body text (notes, hints, legal links), so it keeps 4.5:1 on the page background. */
+  --text-soft: #71717a;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
   --primary-soft: #eef2ff;
   --primary-strong: #3730a3;
-  --positive: #16a34a;
+  /* Money colours are read as text at 12px, so both pass 4.5:1 on white. */
+  --positive: #15803d;
   --positive-soft: #f0fdf4;
   --neutral-soft: #f4f4f5;
   --input-background: #ffffff;
@@ -23,7 +25,7 @@
   --overlay-surface: rgba(255, 255, 255, 0.94);
   --warning: #f59e0b;
   --warning-soft: #fef3c7;
-  --danger: #ef4444;
+  --danger: #dc2626;
   --danger-soft: #fee2e2;
   --border: #e4e4e7;
   --border-strong: #d4d4d8;
@@ -61,6 +63,16 @@
   --shadow-lg: 0 24px 64px rgba(9, 9, 11, 0.24);
   --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
   --shadow-md: 0 8px 24px rgba(24, 24, 27, 0.06);
+
+  /* Brand: indigo leaning to violet, used on the mark, hero accents and progress. */
+  --brand-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 48%, #7c3aed 100%);
+  --brand-glow: color-mix(in srgb, #6366f1 38%, transparent);
+  --focus-ring: var(--primary);
+  /* Motion: quick and settling, never bouncy on money. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 700ms;
 }
 
 :root[data-theme="dark"] {
@@ -70,9 +82,10 @@
   --surface-subtle: #171a22;
   --text: #f4f4f5;
   --text-secondary: #a1a1aa;
-  --text-soft: #71717a;
+  --text-soft: #8b8b95;
   --primary: #818cf8;
-  --primary-hover: #6366f1;
+  --primary-hover: #a5b4fc;
+  --on-primary: #0b0d12;
   --primary-soft: rgba(99, 102, 241, 0.16);
   --primary-strong: #c7d2fe;
   --positive: #4ade80;
@@ -122,8 +135,9 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--primary) 24%, transparent);
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -241,7 +255,7 @@ textarea:focus-visible {
   border: 2px solid var(--surface);
   border-radius: var(--radius-pill);
   background: var(--danger);
-  color: #fff;
+  color: var(--on-primary);
   font-size: var(--text-2xs);
   font-weight: 800;
   line-height: 1;
@@ -375,7 +389,7 @@ body.notification-center-open { overflow: hidden; }
 }
 .notification-item-menu summary::-webkit-details-marker { display: none; }
 .notification-item-menu summary:hover, .notification-item-menu[open] summary { background: var(--neutral-soft); color: var(--text); }
-.notification-item-menu summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 24%, transparent); outline-offset: 2px; }
+.notification-item-menu summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .notification-item-menu > div {
   position: absolute;
   z-index: 2;
@@ -1016,6 +1030,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .add-category-button { width: fit-content; margin-top: -8px; }
 .field-error { color: var(--danger); }
 .field-hint { margin-top: -8px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
+.card-heading .field-hint { margin-top: var(--space-1); }
 .transaction-row-actions { flex-wrap: wrap; }
 .movement-actions { display: flex; flex: 0 0 auto; gap: var(--space-1); }
 .icon-button:hover { border-color: var(--border-strong); color: var(--primary); }
@@ -1277,7 +1292,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .notification-switch-track > span { width: 16px; height: 16px; border-radius: 50%; background: var(--text-soft); box-shadow: var(--shadow-sm); transition: transform 160ms ease, background 160ms ease; }
 .notification-switch input:checked + .notification-switch-track { border-color: var(--primary); background: var(--primary); }
 .notification-switch input:checked + .notification-switch-track > span { transform: translateX(18px); background: #fff; }
-.notification-switch input:focus-visible + .notification-switch-track { outline: 3px solid color-mix(in srgb, var(--primary) 30%, transparent); outline-offset: 3px; }
+.notification-switch input:focus-visible + .notification-switch-track { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .notification-switch input:disabled + .notification-switch-track { cursor: wait; opacity: 0.62; }
 .notification-preferences-loading { display: grid; gap: var(--space-2); }
 .notification-preferences-loading .skeleton { height: 58px; }
@@ -1502,7 +1517,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   .mobile-nav-link.is-active { color: var(--primary); }
   .mobile-nav-more-button { border: 0; background: transparent; }
   .mobile-nav-spacer { grid-column: 3; }
-  .mobile-add-button { position: absolute; top: 6px; left: 50vw; display: grid; width: 48px; height: 48px; place-items: center; transform: translateX(-50%); border-radius: var(--radius-lg); background: var(--primary); color: #fff; box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 28%, transparent); }
+  .mobile-add-button { position: absolute; top: 6px; left: 50vw; display: grid; width: 48px; height: 48px; place-items: center; transform: translateX(-50%); border-radius: var(--radius-lg); background: var(--primary); color: var(--on-primary); box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 28%, transparent); }
   .mobile-more-backdrop { position: fixed; inset: 0; z-index: 29; display: block; padding: 0; border: 0; background: var(--backdrop); }
   .mobile-more-sheet {
     position: fixed;
@@ -1719,7 +1734,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 750;
 }
 .skip-link:focus { transform: translateY(0); }
@@ -1834,7 +1849,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .summary-card-note { line-height: 1.4; }
 
 @media (max-width: 700px) {
-  .landing-header-actions .button-ghost { display: none; }
+  .landing-header-actions { gap: var(--space-1); }
+  .landing-header-actions .button-sm { padding: 0 10px; }
   .landing-preview-bar { grid-template-columns: 84px minmax(0, 1fr); }
   .public-footer { justify-content: center; text-align: center; }
 }
@@ -1857,3 +1873,196 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .feedback-form textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent); outline: 0; }
 .feedback-form .segmented-control { justify-self: start; grid-template-columns: repeat(3, auto); }
 .feedback-form .segmented-control button { padding: 0 var(--space-3); }
+
+/* ------------------------------------------------------------------ */
+/* Fixes from the 2026-12 design audit                                 */
+/* ------------------------------------------------------------------ */
+
+/* Legal pages: "← Voltar" sits on its own line above the date. */
+.legal-document .auth-back-link { display: flex; margin-bottom: var(--space-4); }
+
+/* Touch targets of at least 24px for small text links and the banner action. */
+.public-footer a, .sidebar-legal-links a, .auth-legal-links a, .auth-terms a { display: inline-flex; min-height: 24px; align-items: center; }
+.verification-banner button { min-height: 28px; }
+
+/* Transactions filters: label above its field, every row aligned on the field edge. */
+.transaction-filters-full { align-items: end; }
+.transaction-filters-full .filter-date { grid-template-columns: 1fr; gap: var(--space-1); }
+.transaction-filters-full .filter-date > span { line-height: 1.2; }
+.transaction-form-folded .button { width: 100%; }
+
+@media (max-width: 760px) {
+  /* Summary figures sit under their label instead of at the bottom of a stretched card. */
+  .summary-card { align-content: start; gap: var(--space-1); }
+  .transaction-filters-full .filter-date { grid-template-columns: 1fr; }
+  /* Two filters per row on phones: date pair and amount pair. */
+  .transaction-filters-full { grid-template-columns: 1fr 1fr; }
+  .transaction-filters-full .search-field, .transaction-filters-full > select { grid-column: 1 / -1; }
+}
+
+@media (max-width: 700px) {
+  /* Sign-in/sign-up: the brand strip stays, the form reaches the first screen. */
+  .auth-intro { min-height: 0; padding: 18px 24px 22px; }
+  .auth-copy { margin: 18px 0 0; }
+  .auth-copy h1 { max-width: none; margin-bottom: 0; font-size: var(--text-xl); letter-spacing: -0.035em; }
+  .auth-copy > p, .auth-kicker { display: none; }
+  .auth-form-panel { padding: 24px 20px 40px; }
+  .auth-theme-button { top: 16px; right: 16px; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Personality: the "level lines" of Nivra                             */
+/* ------------------------------------------------------------------ */
+
+.product-mark {
+  background: var(--brand-gradient);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px var(--brand-glow);
+}
+
+/* Hero surfaces: faint horizontal rules (levels) under a soft brand glow. */
+.balance-card,
+.auth-intro {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.balance-card::before,
+.auth-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, #6366f1 34%, transparent), transparent 60%),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(255, 255, 255, 0.045) 31px 32px);
+  -webkit-mask-image: linear-gradient(to left, #000 20%, transparent 85%);
+  mask-image: linear-gradient(to left, #000 20%, transparent 85%);
+  pointer-events: none;
+}
+.balance-card .balance-icon { position: relative; }
+
+/* Kickers get a small level mark in front. */
+.section-kicker { display: inline-flex; align-items: center; gap: var(--space-2); }
+.section-kicker::before { content: ""; width: 10px; height: 2px; border-radius: var(--radius-pill); background: var(--brand-gradient); }
+.notification-panel-header .section-kicker { display: flex; }
+
+/* Progress fills use the brand gradient instead of a flat block. */
+.category-breakdown-track i:not(.is-other),
+.budget-progress i,
+.card-commitment-progress i,
+.landing-preview-bar i { background: var(--brand-gradient); }
+.budget-card-exceeded .budget-progress i { background: var(--danger); }
+
+/* Landing */
+.landing-hero { position: relative; isolation: isolate; }
+.landing-hero::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0 0;
+  z-index: -1;
+  background:
+    radial-gradient(50% 55% at 50% 0%, color-mix(in srgb, #6366f1 18%, transparent), transparent 70%),
+    repeating-linear-gradient(to bottom, transparent 0 47px, color-mix(in srgb, var(--primary) 9%, transparent) 47px 48px);
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 20%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(70% 70% at 50% 20%, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+.landing-hero .section-kicker { padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border)); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.landing-accent {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="dark"] .landing-accent { background-image: linear-gradient(135deg, #a5b4fc, #818cf8 50%, #c4b5fd); }
+.landing-preview { perspective: 1200px; }
+.landing-preview-card { position: relative; transition: transform var(--duration-base) var(--ease-out); }
+/* A slight, still tilt: two cards laid on a table, straightened on hover. */
+@media (min-width: 701px) {
+  .landing-preview-card:first-child { transform: rotate(-1.2deg) translateY(4px); }
+  .landing-preview-card:last-child { transform: rotate(1.2deg); }
+  .landing-preview-card:hover { transform: none; }
+}
+.landing-feature { transition: transform var(--duration-base) var(--ease-out), border-color var(--duration-base) ease, box-shadow var(--duration-base) ease; }
+.landing-feature:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--primary) 30%, var(--border)); box-shadow: var(--shadow-md); }
+.landing-feature-icon { transition: transform var(--duration-base) var(--ease-out); }
+.landing-feature:hover .landing-feature-icon { transform: rotate(-6deg) scale(1.06); }
+.landing-steps li::before { background: var(--brand-gradient); box-shadow: 0 6px 14px -6px var(--brand-glow); }
+.landing-faq summary { list-style-position: inside; }
+.landing-faq details[open] { border-color: color-mix(in srgb, var(--primary) 28%, var(--border)); }
+.landing-final h2 { max-width: 18ch; margin-inline: auto; }
+
+/* ------------------------------------------------------------------ */
+/* Motion. Everything here is decoration on top of a complete static   */
+/* page, and only runs when the person has not asked for less motion. */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dot-pop { 0% { transform: translateY(5px) scale(0.4); opacity: 0; } 70% { transform: translateY(-1px) scale(1.12); opacity: 1; } 100% { transform: none; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages settle in, top to bottom, each time a route opens. */
+  .page-stack > * { animation: rise-in var(--duration-base) var(--ease-out) both; }
+  .page-stack > :nth-child(2) { animation-delay: 40ms; }
+  .page-stack > :nth-child(3) { animation-delay: 80ms; }
+  .page-stack > :nth-child(4) { animation-delay: 120ms; }
+  .page-stack > :nth-child(5) { animation-delay: 160ms; }
+  .page-stack > :nth-child(n + 6) { animation-delay: 200ms; }
+
+  /* Bars fill from the left the first time they are drawn. */
+  .category-breakdown-track i,
+  .budget-progress i,
+  .card-commitment-progress i,
+  .goal-progress i,
+  .landing-preview-bar i { transform-origin: left center; animation: bar-grow var(--duration-slow) var(--ease-out) both; animation-delay: 160ms; }
+
+  /* The dot of the mark settles once, like a new point on a line. */
+  .product-mark .brand-mark-dot { transform-box: fill-box; transform-origin: center; animation: dot-pop 520ms var(--ease-out) 120ms both; }
+  .product-brand:hover .brand-mark-dot { animation: dot-pop 520ms var(--ease-out) both; }
+
+  /* Dialogs and sheets arrive instead of appearing. */
+  .modal-backdrop { animation: fade-in var(--duration-fast) ease both; }
+  .modal-panel { animation: rise-in var(--duration-base) var(--ease-out) both; }
+  .mobile-more-sheet { animation: sheet-up var(--duration-base) var(--ease-out) both; }
+  .feedback { animation: rise-in var(--duration-base) var(--ease-out) both; }
+
+  /* Press feedback on buttons. */
+  .button:active:not(:disabled), .mobile-add-button:active { transform: scale(0.97); transition-duration: 80ms; }
+
+  /* Landing: hero arrives in order, preview cards float gently. */
+  .landing-hero > * { animation: rise-in 520ms var(--ease-out) both; }
+  .landing-hero > :nth-child(2) { animation-delay: 60ms; }
+  .landing-hero > :nth-child(3) { animation-delay: 120ms; }
+  .landing-hero > :nth-child(4) { animation-delay: 180ms; }
+  .landing-hero > :nth-child(5) { animation-delay: 260ms; }
+  .landing-preview-bar:nth-child(3) i { animation-delay: 420ms; }
+  .landing-preview-bar:nth-child(4) i { animation-delay: 500ms; }
+  .landing-preview-bar:nth-child(5) i { animation-delay: 580ms; }
+
+  /* Landing sections reveal as they scroll in, where the browser can tie
+     the animation to scrolling; elsewhere they are simply there. */
+  @supports (animation-timeline: view()) {
+    .landing-section > h2,
+    .landing-feature,
+    .landing-steps li,
+    .landing-privacy-grid p,
+    .landing-faq details {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+/* The theme is set before the first paint (public/theme-init.js); the colour
+   fade is only for an actual switch, so it never plays on load. */
+html:not([data-theme]) body { transition: none; }
+.landing-preview-caption { margin-top: var(--space-3); color: var(--text-soft); font-size: var(--text-xs); }
+.product-mark-sm { width: 28px; height: 28px; flex-basis: 28px; border-radius: var(--radius-sm); }
+.filters-toggle { grid-column: 1 / -1; justify-self: start; }
+.transaction-filters.is-folded > :not(.search-field):not(.filters-toggle) { display: none; }
+.landing-accent { white-space: nowrap; }
+.landing-hero h1 { text-wrap: balance; }

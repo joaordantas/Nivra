@@ -302,7 +302,7 @@ export function AccountsPage() {
                 <ArrowRight aria-hidden="true" size={20} />
                 <label>Para<select onChange={(event) => setDestinationId(Number(event.target.value))} value={destinationId}>{activeAccounts.map((account) => <option disabled={account.id === sourceId} key={account.id} value={account.id}>{account.nome}</option>)}</select></label>
               </div>
-              <label>Valor<input min="0.01" onChange={(event) => setTransferValue(Number(event.target.value))} placeholder="R$ 0,00" step="0.01" type="number" value={transferValue || ""} /></label>
+              <label>Valor<input inputMode="decimal" min="0.01" onChange={(event) => setTransferValue(Number(event.target.value))} placeholder="R$ 0,00" step="0.01" type="number" value={transferValue || ""} /></label>
               <label>Descrição<input maxLength={255} onChange={(event) => setDescription(event.target.value)} placeholder="Ex.: Dinheiro para pagamentos" value={description} /></label>
               <label>Data<input onChange={(event) => setTransferDate(event.target.value)} type="date" value={transferDate} /></label>
               {transferBlocker && (transferValue > 0 || description) ? <small className="field-hint">{transferBlocker}</small> : null}

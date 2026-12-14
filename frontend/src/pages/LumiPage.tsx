@@ -14,6 +14,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { ApiError, api } from "../services/api";
 import type { LumiActionConfirmationResponse, LumiActionProposal, LumiConversation, LumiConversationSummary, LumiHistoryMessage, LumiMemory } from "../types";
 import { getCurrentMonthRange } from "../utils/formatters";
+import { scrollBehavior } from "../utils/motion";
 
 const MAX_MESSAGE_LENGTH = 2_000;
 const MAX_HISTORY_MESSAGES = 6;
@@ -206,7 +207,7 @@ export function LumiPage() {
   useEffect(() => {
     if (!nearBottomRef.current) return;
     const container = messagesRef.current;
-    if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    if (container) container.scrollTo({ top: container.scrollHeight, behavior: scrollBehavior() });
   }, [messages, isSending, requestError]);
 
   function handleMessagesScroll() {

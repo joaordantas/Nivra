@@ -1,4 +1,5 @@
-import { Moon, PiggyBank, Sun, X } from "lucide-react";
+import { Moon, Sun, X } from "lucide-react";
+import { BrandMark } from "./BrandMark";
 import { Outlet, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -100,7 +101,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
         <div className="app-body">
           <header className="mobile-header">
             <div className="mobile-brand">
-              <PiggyBank aria-hidden="true" size={21} />
+              <span className="product-mark product-mark-sm"><BrandMark size={16} /></span>
               <strong>Nivra</strong>
             </div>
             <div className="mobile-header-actions">
