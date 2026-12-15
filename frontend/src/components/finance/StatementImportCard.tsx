@@ -12,6 +12,7 @@ import { Card } from "../ui/Card";
 import { useConfirm } from "../ui/ConfirmDialog";
 import { Feedback } from "../ui/Feedback";
 import { IconButton } from "../ui/IconButton";
+import { Modal } from "../ui/Modal";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPTED = /\.(ofx|qfx|csv)$/i;
@@ -52,7 +53,8 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [sameDay, setSameDay] = useState("");
+  /** Result of a finished import, shown in a dialog so it cannot be missed. */
+  const [done, setDone] = useState<{ title: string; text: string; sameDay: string } | null>(null);
   const [imports, setImports] = useState<OpenFinanceConnection[]>([]);
 
   async function loadImports() {
@@ -92,7 +94,6 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
     if (dropped && !ACCEPTED.test(dropped.name)) {
       setPreview(null);
       setMessage("");
-      setSameDay("");
       setError("Use um arquivo OFX ou CSV exportado pelo banco. PDF e imagens não funcionam.");
       return;
     }
@@ -102,7 +103,6 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
   function chooseFile(chosen: File | null) {
     setPreview(null);
     setMessage("");
-    setSameDay("");
     setError("");
     if (chosen && chosen.size > MAX_BYTES) {
       setError("O arquivo passa de 2 MB. Exporte um período menor no app do banco.");
@@ -123,10 +123,14 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
         setPreview(null);
         setFile(null);
         if (fileRef.current) fileRef.current.value = "";
-        setMessage(result.novos
-          ? `${result.novos} lançamentos importados em ${result.conta}.${result.duplicados ? ` ${result.duplicados} já existiam e foram ignorados.` : ""}`
-          : "Nada novo: todos os lançamentos deste arquivo já tinham sido importados.");
-        setSameDay(result.importado && result.saldo_real_mesmo_dia ? sameDayNotice(result.saldo_real_mesmo_dia) : "");
+        setMessage("");
+        setDone({
+          title: result.novos ? "Extrato importado" : "Nada novo para importar",
+          text: result.novos
+            ? `${result.novos} ${result.novos === 1 ? "lançamento importado" : "lançamentos importados"} em ${result.conta}.${result.duplicados ? ` Já existiam e foram ignorados: ${result.duplicados}.` : ""}`
+            : "Todos os lançamentos deste arquivo já tinham sido importados.",
+          sameDay: result.importado && result.saldo_real_mesmo_dia ? sameDayNotice(result.saldo_real_mesmo_dia) : "",
+        });
         await Promise.all([loadImports(), onImported()]);
       } else {
         setPreview(result);
@@ -162,9 +166,8 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
         <h2 id="statement-import-title">Importar extrato (OFX ou CSV)</h2>
         <p className="field-hint">Exporte o extrato no app do seu banco e traga para a Nivra. Os lançamentos passam pela mesma revisão de correspondências. O saldo da conta só segue o extrato se você ativar "Saldo pelo extrato" ao editar a conta.</p>
       </div>
-      {error ? <Feedback onDismiss={() => setError("")}>{error}</Feedback> : null}
+      {error && !preview ? <Feedback onDismiss={() => setError("")}>{error}</Feedback> : null}
       {message ? <Feedback onDismiss={() => setMessage("")} tone="success">{message}</Feedback> : null}
-      {sameDay ? <Feedback onDismiss={() => setSameDay("")} tone="info">{sameDay}</Feedback> : null}
       {available.length === 0 ? (
         <p className="field-hint">Crie uma conta manual para importar um extrato.</p>
       ) : (
@@ -210,6 +213,8 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
           {preview.saldo_real_mesmo_dia ? <span className="amount-expense">{sameDayNotice(preview.saldo_real_mesmo_dia)}</span> : null}
           {preview.possiveis_duplicatas?.length ? <span className="amount-expense">{preview.possiveis_duplicatas.length} parecem já registrados na Nivra (mesmo valor e data). Eles aparecerão na revisão de correspondências.</span> : null}
           <span><b className="amount-income">Entradas {formatCurrency(preview.entradas)}</b> · <b className="amount-expense">Saídas {formatCurrency(preview.saidas)}</b></span>
+          {error ? <Feedback onDismiss={() => setError("")}>{error}</Feedback> : null}
+          {busy ? <span role="status">Importando os lançamentos. Aguarde o aviso de confirmação antes de sair desta tela.</span> : null}
           <div>
             <Button disabled={busy || preview.novos === 0} onClick={() => void run(true)}>{busy ? "Importando…" : `Importar ${preview.novos} em ${preview.conta}`}</Button>
             <Button onClick={() => setPreview(null)} variant="secondary">Cancelar</Button>
@@ -229,6 +234,18 @@ export function StatementImportCard({ accounts, onImported }: StatementImportCar
             </li>
           ))}
         </ul>
+      ) : null}
+      {done ? (
+        <Modal onClose={() => setDone(null)} size="sm" title={done.title}>
+          <div className="import-done">
+            <Feedback tone="success">{done.text}</Feedback>
+            {done.sameDay ? <Feedback tone="info">{done.sameDay}</Feedback> : null}
+            <div>
+              <Link className="button button-primary" to="/transactions?origem=open_finance">Ver lançamentos</Link>
+              <Button autoFocus onClick={() => setDone(null)} variant="secondary">Fechar</Button>
+            </div>
+          </div>
+        </Modal>
       ) : null}
       {confirmDialog}
     </Card>
