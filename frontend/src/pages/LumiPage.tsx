@@ -1,7 +1,7 @@
-import { Bot, BookmarkPlus, Plus, RefreshCw, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, Bot, BookmarkPlus, History, Plus, RefreshCw, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { LumiComposer } from "../components/assistant/LumiComposer";
 import { LumiMessage, type LumiConversationMessage } from "../components/assistant/LumiMessage";
@@ -129,6 +129,9 @@ function friendlyError(error: unknown, failedMessage: string): LumiRequestError 
 
 export function LumiPage() {
   const [messages, setMessages] = useState<LumiConversationMessage[]>([]);
+  /** Phones only: the list of conversations and memories, over the chat. */
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const shellRef = useRef<HTMLElement>(null);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [requestError, setRequestError] = useState<LumiRequestError | null>(null);
@@ -167,6 +170,27 @@ export function LumiPage() {
   }
 
   useEffect(() => { void loadSidebar(); }, []);
+
+  // On phones the chat covers the screen. Follow the visible area, so the
+  // keyboard never hides the text field (iOS does not resize fixed elements).
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const page = shellRef.current?.parentElement;
+    document.body.classList.add("lumi-open");
+    function fit() {
+      if (!viewport || !page) return;
+      page.style.setProperty("--lumi-height", `${viewport.height}px`);
+      page.style.setProperty("--lumi-top", `${viewport.offsetTop}px`);
+    }
+    fit();
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    return () => {
+      document.body.classList.remove("lumi-open");
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+    };
+  }, []);
 
   // Questions built from this month's data (attention items, unusual expenses...).
   useEffect(() => {
@@ -279,6 +303,7 @@ export function LumiPage() {
   async function startNewConversation() {
     if (isSending) return;
     setSidebarError("");
+    setHistoryOpen(false);
     try {
       const created = await api.createLumiConversation();
       setConversationId(created.id);
@@ -292,6 +317,7 @@ export function LumiPage() {
 
   async function openConversation(item: LumiConversationSummary) {
     if (isSending) return;
+    setHistoryOpen(false);
     setIsLoadingConversation(true);
     try {
       const conversation = await api.getLumiConversation(item.id);
@@ -443,8 +469,21 @@ export function LumiPage() {
         title="Lumi"
       />
 
-      <section className="lumi-shell" aria-label="Conversa com a Lumi">
-        <aside className="lumi-conversations" aria-label="Conversas recentes">
+      <section className="lumi-shell" aria-label="Conversa com a Lumi" ref={shellRef}>
+        <div className="lumi-mobile-bar">
+          <Link aria-label="Voltar para o início" className="icon-button" to="/dashboard"><ArrowLeft aria-hidden="true" size={18} /></Link>
+          <span>
+            <strong>Lumi</strong>
+            <small>{actionsEnabled ? "Ações com confirmação" : "Consultas sobre suas finanças"}</small>
+          </span>
+          <IconButton aria-expanded={historyOpen} icon={History} label="Conversas e memórias" onClick={() => setHistoryOpen(true)} size={18} />
+          <IconButton disabled={isSending} icon={Plus} label="Nova conversa" onClick={() => void startNewConversation()} size={18} />
+        </div>
+        <aside className={`lumi-conversations${historyOpen ? " is-open" : ""}`} aria-label="Conversas recentes">
+          <div className="lumi-history-heading">
+            <strong>Conversas e memórias</strong>
+            <IconButton icon={X} label="Fechar e voltar ao chat" onClick={() => setHistoryOpen(false)} size={18} />
+          </div>
           <div className="lumi-conversations-heading">
             <strong>Conversas</strong>
             <IconButton disabled={isSending} icon={Plus} label="Nova conversa" onClick={() => void startNewConversation()} size={16} />
@@ -513,7 +552,7 @@ export function LumiPage() {
                 A Lumi consulta gastos, receitas, evolução financeira, maiores despesas, cartões,
                 projeções, recorrências e movimentações fora do padrão.
               </p>
-              <span>As conversas ficam salvas para você. Memórias só são salvas quando você adiciona uma no painel ao lado.</span>
+              <span>As conversas ficam salvas para você. Memórias só são salvas quando você adiciona uma.</span>
               <div className="lumi-suggestions" aria-label="Sugestões de perguntas">
                 {suggestions.map((suggestion) => (
                   <button
