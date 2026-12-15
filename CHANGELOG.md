@@ -2,6 +2,12 @@
 
 Todas as alterações importantes da Nivra serão documentadas neste arquivo. O formato segue os princípios do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Desempenho
+
+- A API passa a rodar em São Paulo (`gru1`), ao lado do banco de dados.
+- O limitador de requisições não segura mais as outras requisições enquanto
+  consulta o banco.
+
 ## [Unreleased]
 
 ### Correções

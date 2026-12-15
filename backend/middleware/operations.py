@@ -8,6 +8,7 @@ import time
 import uuid
 
 from fastapi import Request
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
@@ -137,7 +138,9 @@ class OperationsMiddleware(BaseHTTPMiddleware):
                 _client_address(request), request.method.upper(), path
             )
             try:
-                consumir_limite("api_general", subject, limit, window)
+                # The limiter talks to the database: off the event loop, so one
+                # request waiting on it does not hold up all the others.
+                await run_in_threadpool(consumir_limite, "api_general", subject, limit, window)
             except RateLimitExceeded as exc:
                 response = JSONResponse(
                     status_code=429,
