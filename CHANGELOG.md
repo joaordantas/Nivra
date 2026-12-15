@@ -2,6 +2,11 @@
 
 Todas as alterações importantes da Nivra serão documentadas neste arquivo. O formato segue os princípios do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Lumi no celular
+
+- No celular a Lumi abre como chat em tela cheia, com voltar, nova conversa e um
+  painel de conversas e memórias.
+
 ## Leitura e espaçamento
 
 - "Importar extrato" e "Contas e receitas fixas" ganharam espaço interno.
