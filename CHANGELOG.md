@@ -2,6 +2,15 @@
 
 Todas as alterações importantes da Nivra serão documentadas neste arquivo. O formato segue os princípios do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Leitura e espaçamento
+
+- "Importar extrato" e "Contas e receitas fixas" ganharam espaço interno.
+- Importar um extrato agora abre uma confirmação no meio da tela; erros aparecem junto do botão.
+- Letras pequenas um ponto maiores; botões de ícone mais separados.
+- Cartão de conta com os botões em linha própria.
+- Campos do formulário de transação não saem mais do cartão; nomes longos quebram linha.
+- Sem rolagem lateral em celulares de 320 px.
+
 ## Desempenho
 
 - A API passa a rodar em São Paulo (`gru1`), ao lado do banco de dados.
